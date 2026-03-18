@@ -1,0 +1,4 @@
+---
+# defaults file for enable_user
+ssh_public_key: 'no'
+play_continue: 'no'

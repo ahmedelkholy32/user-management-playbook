@@ -1,0 +1,44 @@
+---
+# tasks file for roles/disable_user
+
+# Check the user exist or no
+# This task uses to avoid create account if the account not exist
+# When the user not exist this variable will contain [msg] field.
+- name: Check if the user account exist or no
+  getent:
+    database: passwd
+    fail_key: no
+    key: "{{ username }}"
+  register: user_exist
+
+# Disable the user if exist
+- name: Disable the user account if it exists
+  user:
+    name: "{{ username }}"
+    expires: 0 # this will expire account immediately.
+    state: present
+  register: user_disabled # According to changed status we will check processes.
+  when: user_exist['msg'] is not defined
+
+# If disabled user, check its process
+- name: Check if user account has processes
+  shell: 
+    cmd: ps -u {{ username }} -o pid --no-headers | wc -l
+  register: user_processes # Determine if there are processes to kill or skip next task.
+  changed_when: no # shell module always return changed but it don't do change
+  when: 
+    - user_disabled is defined
+    - user_disabled['changed'] == true
+
+# Kill processes if they exist
+- name: Kill all processes if they exist
+  command:
+    cmd: pkill -u {{ username }}
+  when:
+    - user_processes['stdout'] is defined
+    - (user_processes['stdout'] | int) > 0
+
+# By default finish the play
+- name: Done, play is stopping now
+  meta: end_play
+  when: play_continue == 'no'

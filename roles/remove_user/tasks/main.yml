@@ -1,0 +1,43 @@
+---
+# tasks file for roles/remove_user
+
+# Check the user account exist or no
+# Need to kill its processes before remove it.
+# pkill -u username will give error if username not exist.
+# When the user not exist this variable will contain [msg] field.
+- name: Check if the user account exist or no
+  getent:
+    database: passwd
+    fail_key: no
+    key: "{{ username }}"
+  register: user_exist
+
+# check its process, if exist
+- name: Check if user account has processes
+  shell: 
+    cmd: ps -u {{ username }} -o pid --no-headers | wc -l
+  register: user_processes # Determine if there are processes to kill or skip next task.
+  changed_when: no # shell module always return changed but it don't do change
+  when: user_exist['msg'] is not defined
+
+# Kill processes if they exist
+- name: Kill all processes if they exist
+  command:
+    cmd: pkill -u {{ username }}
+  when:
+    - user_processes['stdout'] is defined
+    - (user_processes['stdout'] | int) > 0
+
+# Remove the user if exist
+- name: Remove the user account if it exists
+  user:
+    name: "{{ username }}"
+    force: yes
+    remove: yes
+    state: absent
+  when: user_exist['msg'] is not defined
+
+# By default finish the play
+- name: Done, play is stopping now
+  meta: end_play
+  when: play_continue == 'no'

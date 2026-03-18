@@ -1,0 +1,3 @@
+---
+# defaults file for roles/remove_user
+play_continue: 'no'

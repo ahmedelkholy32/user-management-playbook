@@ -1,0 +1,41 @@
+#---------------------------------------------------------------------------------------#
+# Title   : user-management.yml
+# Author  : Ahmed Elkholy [ahmedelkholy89@gmail.com]
+# Version : v1.0.0
+# Date    : 2025-01-15
+# Modify  : 2026-03-10
+# Purpose : Manage user on all/certain servers.
+#           It do these tasks add/enable, disable, or remove user account.
+#           Plus add new ssh public key and set the groups for account.
+#---------------------------------------------------------------------------------------#
+
+# This playbook consist of 2 plays.
+# 1. Check if username and user_action is set:
+# -  It response on check if mandatory data [username and user_action] is set and valid 
+# 2.  Manage the user account for certain groups/hosts
+# -  It responses on ensure user account exists and enables on set of servers.
+# -  Also you can append new ssh pubic key for it and set its groups. 
+# -  It response on disable or remove user and kill all processes.
+
+---
+- name: Check if username and user_action is set
+  import_playbook: helper.yml
+
+- name: Manage the user account for certain groups/hosts
+  hosts: "{{ servers | default('localhost') }}"
+  gather_facts: no # we disabled gather fact for fast and we don't need it
+  tasks:
+    - name: Enable the user
+      include_role:
+        name: enable_user
+      when: user_action == 'enable'
+    
+    - name: Disable the user
+      include_role:
+        name: disable_user
+      when: user_action == 'disable'
+
+    - name: Remove the user
+      include_role:
+        name: remove_user
+      when: user_action == 'remove'

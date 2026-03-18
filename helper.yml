@@ -1,0 +1,35 @@
+---
+- name: Check environment variables
+  hosts: localhost # to run checks locally
+  gather_facts: no # we disabled gather fact for fast and we don't need it 
+  tasks:
+    - name: Trigger error if username variable isn't set
+      fail:
+        msg: >
+          username variable doesn't define/valid.
+          for syntax please read [README.md].
+      when: (username is not defined) or (username | length == 0) or (' ' in username)
+    - name: Trigger error if user_action variable isn't set correctly
+      fail:
+        msg: >
+          user_action variable doesn't define/valid.
+          it accept one of these values ['enable', 'disable', 'remove'].
+          for syntax please read [README.md].
+      when: (user_action is not defined) or (user_action not in ['enable', 'disable', 'remove'])
+    - name: Trigger error if ssh_public_key variable isn't set correctly
+      fail:
+        msg: >
+          ssh_public_key variable doesn't valid.
+          it accept one of these values ['yes', 'no'] (by default no).
+          for syntax please read [README.md].
+      when: 
+      - ssh_public_key is defined
+      - ssh_public_key not in ['yes', 'no']
+    - name: Trigger  error if ssh_public_key variable is set but user ssh public key file not exist
+      fail:
+        msg: >
+          You need to put your ssh public key on this file "roles/enable_user/files/{{  username }}".
+          for syntax please read [README.md].
+      when:
+      - ssh_public_key is defined
+      - lookup("fileglob", "roles/enable_user/files/" + username) == []

@@ -1,0 +1,6 @@
+inventory
+ansible.cfg
+roles/enable_user/files/*
+!roles/enable_user/files/.gitkeep
+secrets/*
+!secrets/.gitkeep

@@ -1,0 +1,38 @@
+---
+# tasks file for enable_user
+
+# Add the user or enable it. Plus set its secondary groups.
+- name: Enable user account
+  user:
+    name: "{{ username }}"
+    create_home: yes
+    expires: -1 # this means account shouldn't be expired
+    groups: "{{ groups_names | default(omit) }}" # comma separated format. if groups_names not set it will be omit.
+    password: '*' # Disable password while account enables.
+    shell: /bin/bash
+    state: present
+
+# Create .ssh dir if it  not exist and ssh_public_key is defined
+- name: Ensure .ssh dir exists
+  file:
+    owner: "{{ username }}"
+    group: "{{ username }}"
+    path: ~{{ username }}/.ssh
+    state: directory
+  when: ssh_public_key is defined
+
+# Add or reset authorized_keys file
+- name: Add or reset authorized_keys file
+  copy:
+    dest: ~{{ username }}/.ssh/authorized_keys
+    group: "{{ username }}"
+    owner: "{{ username }}"
+    src: "{{ username }}"
+  when: 
+    - ssh_public_key is defined
+    - ssh_public_key == 'yes'
+
+# By default finish the play
+- name: Done, play is stopping now
+  meta: end_play
+  when: play_continue == 'no'
