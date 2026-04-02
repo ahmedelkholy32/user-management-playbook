@@ -67,21 +67,21 @@ Playbook Variables
 Playbook Syntax
 ---------------
 
-Add and enable user for certain hosts/groups:
+Create or enable a user for specific hosts/groups:
 
-    ansible-playbook user-management.yml -e servers=<group1,host1,...> -e username=<username> -e user_action=enable -e groups_names=<group1,group2,...> -e ssh_public_key=<yes>
+    ansible-playbook enable_user.yml [-e servers=<group1,host1,...>] -e username=<username> [-e groups_names=<group1,group2,...>] [-e ssh_public_key=<yes>]
 
-Enable user on certain hosts/groups:
+Enable a user for certain hosts/groups:
 
-    ansible-playbook user-management.yml -e servers=<group1,host1,...> -e username=<username> -e user_action=enable
+    ansible-playbook enable_user.yml [-e servers=<group1,host1,...>] -e username=<username>
 
 Add or reset authorized_keys file
 
-    ansible-playbook user-management.yml -e servers=<group1,host1,...> -e username=<username> -e user_action=enable -e ssh_public_key=yes
+    ansible-playbook enable_user.yml [-e servers=<group1,host1,...>] -e username=<username> -e ssh_public_key=yes
 
 Set secondary groups for user
 
-    ansible-playbook user-management.yml -e servers=<group1,host1,...> -e username=<username> -e user_action=enable -e groups_names=<group1,group2,...>
+    ansible-playbook enable_user.yml [-e servers=<group1,host1,...>] -e username=<username> -e groups_names=<group1,group2,...>
 
 Disable user for certain hosts/groups:
 
