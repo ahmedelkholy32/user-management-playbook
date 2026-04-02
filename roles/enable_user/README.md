@@ -1,7 +1,7 @@
 enable_user
 =========
 
-Add or enable user account and add or reset authorized_keys file for it. Plus set its secondary groups
+Create or enable a user account, configure its authorized_keys file, and assign secondary groups
 
 Role Variables
 --------------
@@ -9,9 +9,8 @@ Role Variables
 | Variable | Mandatory | Default | Ex | Description |
 |:--------:|:---------:|:-------:|:--:|:-----------:|
 | username | yes | | username=ansible | account username |
-| groups_names | no | null | groups_names=sudo,admin,... | set secondary groups for user. if it doesn't set the groups don't affect |
-| ssh_public_key | no | no | ssh_public_key=yes | Add or reset authorized_keys file for user. If set it to **_yes_**, must add your ssh public key to this file **_files/\<username\>_** |
-| play_continue | no | no | play_continue=no | By default current play will be finished after run this role |
+| groups_names | no | null | groups_names=sudo,admin,... | Set the user’s secondary groups. If no groups are provided, existing groups will remain unchanged |
+| ssh_public_key | no | no | ssh_public_key=yes | Add or reset the user’s authorized_keys file. If set to **_yes_**, ensure your SSH public key is added to **_files/\<username\>_** |
 
 Example Playbook
 ----------------

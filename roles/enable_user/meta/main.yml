@@ -1,6 +1,6 @@
 galaxy_info:
   author: Ahmed Elkholy [ahmedelkholy89@gmail.com]
-  description: Add or enable user account and add or reset authorized_keys file for it. Plus set its secondary groups 
+  description: Create or enable a user account, configure its authorized_keys file, and assign secondary groups. 
   # company:
 
   # issue_tracker_url: 

@@ -1,0 +1,12 @@
+# This playbook is response on:
+# - Add or enable a user on all server or specific servers.
+# - Mange Manage the user's authorized_keys file
+# - Assign the user to groups
+---
+- name: Enable or create a user account for specific groups or hosts
+  hosts: "{{ servers | default('localhost') }}"
+  gather_facts: no # we disabled gather fact for fast and we don't need it
+  tasks:
+    - name: Enable or create a user
+      include_role:
+        name: enable_user

@@ -1,8 +1,19 @@
 ---
 # tasks file for enable_user
+# Check if the username is set
+- name: Ensure username is defined.
+  assert:
+    that:
+      - username is defined
+      - username | trim != ''
+    fail_msg: >
+      username must be defined and not empty.
+      For syntax please read [README.md].
+  run_once: true
+  delegate_to: localhost
 
 # Add the user or enable it. Plus set its secondary groups.
-- name: Enable user account
+- name: Enable or create a user account
   user:
     name: "{{ username }}"
     create_home: yes
@@ -19,7 +30,23 @@
     group: "{{ username }}"
     path: ~{{ username }}/.ssh
     state: directory
-  when: ssh_public_key is defined
+  when:
+    - ssh_public_key is defined
+    - ssh_public_key == 'yes'
+
+# Check if the use has authorized_keys file with his name on the control node
+- name: Ensure the public key file exists on control node
+  assert:
+    that:
+      - lookup("fileglob", "roles/enable_user/files/" + username) != []
+    fail_msg: >
+      You need to put your ssh public key on this file "roles/enable_user/files/{{  username }}".
+      For syntax please read [README.md].
+  run_once: true
+  delegate_to: localhost
+  when:
+    - ssh_public_key is defined
+    - ssh_public_key == 'yes'
 
 # Add or reset authorized_keys file
 - name: Add or reset authorized_keys file
@@ -31,8 +58,3 @@
   when: 
     - ssh_public_key is defined
     - ssh_public_key == 'yes'
-
-# By default finish the play
-- name: Done, play is stopping now
-  meta: end_play
-  when: play_continue == 'no'
